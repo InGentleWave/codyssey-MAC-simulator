@@ -12,6 +12,14 @@ from .config import GEN_MAX_SIZE, GEN_MIN_SIZE
 from .labels import CROSS, X
 from .matrix import Matrix
 
+# Windows PowerShell 5.1에서 파이프로 입력하면 첫 줄 앞에 BOM이 붙는다(09 §0-17)
+_BOM = "﻿"
+
+
+def _read_line(prompt: str = "") -> str:
+    """input()과 같되 앞에 붙은 BOM을 지운다(str.strip()·split()은 BOM을 지우지 않음)."""
+    return input(prompt).lstrip(_BOM)
+
 
 def read_mode() -> str:
     # 04 §10: 입력 방식 선택("1" 사용자 입력 3×3, "2" data.json 분석, "3" 패턴 생성기(09 §0-5))
@@ -21,7 +29,7 @@ def read_mode() -> str:
     print("2. data.json 분석")
     print("3. 패턴 생성기 (N×N)")
     while True:
-        choice = input("선택: ").strip()
+        choice = _read_line("선택: ").strip()
         if choice in ("1", "2", "3"):
             return choice
         print("1, 2, 3 중 하나를 입력하세요.")
@@ -51,7 +59,7 @@ def read_matrix(title: str, n: int) -> Matrix:
     #          (여러 줄을 붙여넣었을 때 남은 줄이 다음 입력으로 밀리지 않게 하기 위함)
     while True:
         print(f"{title} ({n}줄 입력, 공백 구분)")
-        lines = [input() for _ in range(n)]
+        lines = [_read_line() for _ in range(n)]
         rows: List[List[float]] = []
         problems: List[str] = []
         for number, line in enumerate(lines, start=1):
@@ -71,7 +79,7 @@ def read_matrix(title: str, n: int) -> Matrix:
 def read_gen_size() -> int:
     # 05 §2: 생성할 크기 N 입력, 홀수이며 GEN_MIN_SIZE~GEN_MAX_SIZE만 허용(09 §0-6)
     while True:
-        text = input(f"크기 N 입력(홀수, {GEN_MIN_SIZE}~{GEN_MAX_SIZE}): ").strip()
+        text = _read_line(f"크기 N 입력(홀수, {GEN_MIN_SIZE}~{GEN_MAX_SIZE}): ").strip()
         try:
             n = int(text)
         except ValueError:
@@ -90,7 +98,7 @@ def read_pattern_kind() -> str:
     # 05 §2: 생성할 패턴 종류 선택, Cross 또는 X 반환
     print("패턴 종류: 1. Cross / 2. X")
     while True:
-        choice = input("선택: ").strip()
+        choice = _read_line("선택: ").strip()
         if choice == "1":
             return CROSS
         if choice == "2":
