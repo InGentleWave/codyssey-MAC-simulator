@@ -7,7 +7,7 @@ import unicodedata
 from typing import Dict, List, Optional, Tuple
 
 from .benchmark import BenchRow
-from .config import EPSILON
+from .config import EPSILON, REPEAT
 from .judge import FAIL, PASS, CaseResult
 from .labels import CROSS, UNDECIDED, X
 from .matrix import Matrix
@@ -58,12 +58,16 @@ def print_pair_result(
     undecided_text: str = UNDECIDED,
     expected: Optional[str] = None,
     status: Optional[str] = None,
+    elapsed_ms: Optional[float] = None,
 ) -> None:
     # 04 §7: 두 필터 점수와 판정 출력(모드 1: A/B/판정 불가, 모드 3: Cross/X/UNDECIDED)
     # 09 §0-11: undecided_text는 동점 표시 문구, expected·status는 모드 3의 PASS/FAIL 표시용
+    # 02 §1·08: elapsed_ms가 있으면 MAC 1회 평균 시간을 점수와 판정 사이에 출력(09 §0-16)
     label_a, label_b = labels
     print(f"{label_a} 점수: {format_score(score_a)}")
     print(f"{label_b} 점수: {format_score(score_b)}")
+    if elapsed_ms is not None:
+        print(f"연산 시간(평균/{REPEAT}회): {elapsed_ms:.4f} ms")
     if verdict == UNDECIDED:
         # 09 §6-8: 동점이면 두 점수의 차이값 함께 출력
         diff = abs(score_a - score_b)

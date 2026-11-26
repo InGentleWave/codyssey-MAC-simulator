@@ -151,12 +151,14 @@ def run_pair_pipeline(
     status = None
     if expected is not None:
         status, _, _ = evaluate(verdict, expected)
+    # 02 §1·08: [3]에 연산 시간(ms) 표시. 측정값은 [4] 성능 표와 같은 값을 쓴다(09 §0-16)
+    rows = run_benchmark({pattern.size: (pattern, filter_a)})
     report.print_pair_result(
         score_a, score_b, verdict, labels,
         undecided_text=undecided_text, expected=expected, status=status,
+        elapsed_ms=rows[0].ms_2d,
     )
 
     report.print_section(f"[4] 성능 분석 (평균/{REPEAT}회)")
-    rows = run_benchmark({pattern.size: (pattern, filter_a)})
     report.print_perf_table(rows)
     report.print_opt_compare(rows)
